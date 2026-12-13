@@ -1,110 +1,107 @@
 # Corne
 
-**Corne** (working title, after the French word for dog-earing a page) is a reading-tracker app, designed mobile-first. It is a school project.
+<p align="center">
+  <a href="https://corne-demo.vercel.app/"><img src="docs/media/apercu.gif" alt="Démo de Corne : accueil, fiche livre, mise à jour de la lecture, bibliothèque, statistiques et recherche" width="330"></a>
+</p>
 
-**Live demo:** [corne-demo.vercel.app](https://corne-demo.vercel.app/), a clickable version with a made-up library (no account needed, nothing is saved).
+<p align="center">
+  <strong><a href="https://corne-demo.vercel.app/">Essayer la démo en ligne →</a></strong><br>
+  <sub>Bibliothèque fictive, sans compte, rien n'est enregistré.</sub>
+</p>
 
-## Promise
+**Corne** est une application de suivi de lectures, pensée d'abord pour le mobile. On y ajoute un livre en quelques secondes, on suit sa lecture séance par séance, on le note, on écrit son avis, et on garde la main sur ses données. Le nom vient du coin de page qu'on corne pour marquer où on s'est arrêté.
 
-Add a book in seconds, track your reading, rate it, and keep your data. A clean, ad-free alternative to Goodreads or StoryGraph that respects your data.
+C'est un projet d'école : une alternative sobre et sans publicité à Goodreads ou StoryGraph.
 
-## Scope
+![Accueil, bibliothèque, statistiques et fiche livre](docs/media/captures.png)
 
-### MVP
-- Account (email and password, Google, Apple) with offline cache and sync
-- Add books (search, ISBN scan), with works kept separate from editions
-- Reading statuses: To start, Reading, Paused, Abandoned, Finished
-- Lists: Interested, TBR (to be read), Wishlist
-- Progress tracking through reading sessions, and re-reads
-- Ratings from 0 to 5 in quarter-star steps, reviews with hidden spoiler passages
-- Yearly reading goal
-- CSV / JSON export and account deletion
+## Ce que fait l'application
 
-### Later
-- Advanced statistics
-- Social features
-- Recommendations and mood-based search
-- Yearly reading recap
+- **Ajouter un livre** : recherche par titre, auteur ou ISBN (Google Books puis Open Library), scan du code-barres avec la caméra, ou saisie à la main. L'œuvre est séparée de ses éditions (papier, numérique, audio).
+- **Suivre sa lecture** : statuts (à lire, en cours, en pause, abandonné, lu), mise à jour par page ou par pourcentage, chronomètre de lecture, historique des séances, relectures.
+- **Noter et donner son avis** : note sur 5 au quart d'étoile, coup de cœur, avis avec passage spoiler masqué.
+- **Organiser sa bibliothèque** : pile à lire, wishlist, liste « intéressé », séries avec numéro de tome, tri et recherche.
+- **Statistiques** : livres lus et pages de l'année, note moyenne, temps de lecture, livres par mois, formats, objectif annuel avec sa jauge.
+- **Garder ses données** : import de la bibliothèque Goodreads (export CSV), export complet en CSV ou en JSON.
+- **Hors-ligne** : les pages déjà ouvertes s'affichent sans réseau, et les séances et les notes saisies hors-ligne sont envoyées au retour du réseau. L'app s'installe sur l'écran d'accueil de l'iPhone (PWA).
 
-## Getting started
+## Technologies
 
-The app is built with [Expo](https://expo.dev) (React Native) and Expo Router. V1 is published as a web app installed on an iPhone; the same code can later become a native iOS app through EAS Build.
-
-1. Install dependencies: `npm install`
-2. Copy `.env.example` to `.env` and fill in your Supabase project (or skip this and run the demo: `EXPO_PUBLIC_DEMO=1 npx expo start --web --clear`).
-3. Start the dev server: `npx expo start`
-4. On the iPhone, install **Expo Go** from the App Store, then scan the QR code with the Camera app (phone and PC on the same Wi-Fi). Press `w` in the terminal to open the web version.
-
-Useful commands: `npx tsc --noEmit` (type check), `npx expo export --platform web` (web build in `dist/`).
-
-### Google Books API key (optional, recommended)
-
-Book search and ISBN lookup use Google Books first, then Open Library. Without a key, Google's shared anonymous quota is often exhausted, so searches fall back to Open Library (fewer French books). To use your own free quota:
-
-1. Open [Google Cloud Console](https://console.cloud.google.com/), create a project (e.g. "corne").
-2. In **APIs & Services → Library**, enable **Books API**.
-3. In **APIs & Services → Credentials**, click **Create credentials → API key**. Restrict it to the Books API.
-4. In `.env`, uncomment `EXPO_PUBLIC_GOOGLE_BOOKS_API_KEY=` and paste the key, then restart `npx expo start`.
-
-### Testing on the iPhone
-
-- **Expo Go** (native): everything works, including the ISBN scan with the camera.
-- **Web app in Safari**: the camera only works over HTTPS, so the scan needs the deployed web app (or typing the ISBN). The local `http://` dev server is fine for everything else.
-- **Password reset e-mail**: in Supabase, **Authentication → URL Configuration**, set the Site URL to the web app address so the link comes back to `/mot-de-passe`.
-
-### Offline
-
-- Every page you open online is kept on the device and shown again without network.
-- Reading sessions and changes to a book (status, rating, review, favourite) made offline wait in a queue on the device and are sent as soon as the network is back (Settings shows what is waiting). Adding a book still needs the network, since it looks the book up.
-- The installed web app (Safari → Share → Add to Home Screen) keeps the app itself through a service worker (`public/sw.js`), so it opens without network. `public/index.html` and `public/manifest.json` hold the home screen name and icon.
-
-### Web app on Vercel
-
-`vercel.json` builds the web app (`scripts/build-web.sh`, i.e. `npx expo export --platform web` → `dist/`), sends every page to `index.html` and keeps `sw.js` uncached so updates reach installed apps. Each push to `main` deploys to production. Add the Supabase variables (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) and, optionally, `EXPO_PUBLIC_GOOGLE_BOOKS_API_KEY` in the Vercel project settings (Environment Variables), then redeploy.
-
-### Portfolio demo (fake data)
-
-A clickable demo of the same screens, with a made-up library and no backend: no Supabase, no Google Books, no real account. Any e-mail and password signs in, and changes last until the page is reloaded.
-
-- Build it: `npm run build:demo` (output in `dist/`). `EXPO_PUBLIC_DEMO=1` makes `metro.config.js` swap `src/lib/{supabase,auth,books,lookup,goodreads}` for the in-memory versions in `src/demo/`, and `scripts/check-demo.js` stops the build if the Supabase address, key or a Google Books call ended up in the bundle.
-- Run it locally: `EXPO_PUBLIC_DEMO=1 npx expo start --web --clear`.
-- The fictional books, reviews and reading history are in `src/demo/data.ts`; dates are computed from today so the demo always looks current.
-- Deploy it as a second Vercel project on this repository with the environment variable `EXPO_PUBLIC_DEMO=1`. `scripts/build-web.sh` (the Vercel build command) builds the demo when that variable is set, and the real app otherwise.
-
-### Project structure
-
-| Path | Contents |
+| Domaine | Outils |
 | --- | --- |
-| `src/app/` | Screens and navigation (Expo Router: one file per screen) |
-| `src/app/(tabs)/` | The 4 tabs (home, library, stats, settings); the middle "+" opens `src/app/ajout/` |
-| `src/app/ajout/` | Add a book: search, ISBN scan, typed by hand |
-| `src/app/livre/`, `progression/`, `termine/`, `avis/` | Book page, progress + stopwatch, "finished" + rating, review |
-| `src/app/connexion.tsx`, `mot-de-passe.tsx` | Sign in (e-mail + password), new password |
-| `src/components/` | Shared components: screen frame, tab bar, covers, quarter stars, band, goal ring, pills and cards |
-| `src/lib/books.ts` | Every Supabase read and write used by the screens |
-| `src/lib/lookup.ts` | Google Books / Open Library search and ISBN lookup |
-| `src/lib/offline.ts` | Device cache for reads, queue for offline writes, sync state |
-| `src/lib/goodreads.ts` | Goodreads CSV import |
-| `src/demo/` | Portfolio demo: fake data and in-memory stand-ins for the Supabase and book lookup modules |
-| `src/theme/tokens.ts` | Design tokens: colours, fonts, spacing, shapes. Screens never hard-code these values |
+| Application | [Expo](https://expo.dev) 58, React Native 0.88, React 19, TypeScript, Expo Router (navigation par fichiers) |
+| Web | React Native Web, export statique, service worker et manifeste pour l'installation |
+| Données | [Supabase](https://supabase.com) : PostgreSQL, authentification par e-mail, sécurité au niveau des lignes (chaque compte ne voit que ses données) |
+| Livres | API Google Books et Open Library, `expo-camera` pour le scan ISBN |
+| Interface | Système de design maison (`src/theme/tokens.ts`), polices DM Serif Display, Archivo Black et Courier Prime, couvertures générées en SVG |
+| Hors-ligne | AsyncStorage (localStorage sur le web) pour le cache et la file d'attente des écritures |
+| Déploiement | Vercel |
 
-### Backend (Supabase)
+## Installation en local
 
-Data lives in a Supabase project (Postgres, with row level security so each account only sees its own rows).
+Il faut [Node.js](https://nodejs.org) 20 ou plus récent.
 
-- `supabase/migrations/`: the database schema, applied in order
-- `src/lib/supabase.ts`: the app's Supabase client
-- `src/lib/database.types.ts`: TypeScript types generated from the schema; regenerate after each migration
-- `.env` (from `.env.example`, not committed): project URL and publishable key (safe to ship in the app; never add the secret key)
+```bash
+git clone https://github.com/aramamonjisoa-art/corne-app.git
+cd corne-app
+npm install
+```
 
-Data model: a **work** has **editions**; each read of an edition is a **reading** (re-reads are separate readings) holding the status, rating (0 to 20, i.e. quarter stars) and review; a reading is made of **reading sessions**. **Lists** (Interested, TBR, Wishlist, created automatically for each account) stay separate from statuses. **Series** group works, and **reading goals** store the yearly target.
+### Lancer la démo (sans configuration)
 
-## Documentation
+```bash
+EXPO_PUBLIC_DEMO=1 npx expo start --web --clear
+```
 
-| File | Contents |
+La démo remplace Supabase et les API de livres par une bibliothèque fictive en mémoire (`src/demo/`). Sous Windows (PowerShell) : `$env:EXPO_PUBLIC_DEMO=1; npx expo start --web --clear`.
+
+### Lancer l'application complète
+
+1. Crée un projet gratuit sur [supabase.com](https://supabase.com), puis applique le schéma de `supabase/migrations/` (dans l'éditeur SQL de Supabase, ou avec `supabase db push`).
+2. Copie `.env.example` en `.env` et renseigne l'URL du projet et sa clé publique (*publishable key*). Ne mets jamais la clé secrète *service_role* dans ce fichier.
+3. Optionnel : ajoute une clé Google Books gratuite (`EXPO_PUBLIC_GOOGLE_BOOKS_API_KEY`) pour éviter le quota anonyme partagé.
+4. Lance le serveur : `npx expo start`. Appuie sur `w` pour la version web, ou scanne le QR code avec l'app **Expo Go** sur ton téléphone (même Wi-Fi).
+
+### Commandes utiles
+
+| Commande | Effet |
 | --- | --- |
-| [docs/prompt-figma-corne.md](docs/prompt-figma-corne.md) | Prompt for the Figma mockup |
-| [docs/prompt-lovable-corne.md](docs/prompt-lovable-corne.md) | Lovable project knowledge and prompts |
-| [docs/prompt-tally-questionnaire.md](docs/prompt-tally-questionnaire.md) | User survey (Tally) |
+| `npx expo start` | Serveur de développement (web, iOS, Android) |
+| `npx tsc --noEmit` | Vérification des types |
+| `npx expo export --platform web` | Build web de l'application dans `dist/` |
+| `npm run build:demo` | Build web de la démo, avec vérification qu'aucune adresse ni clé Supabase n'y figure |
 
-Note: the documents in `docs/` are currently written in French.
+## Déploiement
+
+`vercel.json` construit le site avec `scripts/build-web.sh` : l'application si `EXPO_PUBLIC_DEMO` n'est pas défini, la démo si `EXPO_PUBLIC_DEMO=1`. Pour l'application, ajoute `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dans les variables d'environnement du projet Vercel.
+
+## Structure du projet
+
+| Chemin | Contenu |
+| --- | --- |
+| `src/app/` | Écrans et navigation (Expo Router : un fichier par écran) |
+| `src/app/(tabs)/` | Les 4 onglets : accueil, bibliothèque, statistiques, réglages |
+| `src/app/ajout/` | Ajout d'un livre : recherche, scan ISBN, saisie manuelle |
+| `src/app/livre/`, `progression/`, `termine/`, `avis/` | Fiche livre, mise à jour et chrono, livre terminé et note, avis |
+| `src/components/` | Composants partagés : cadre d'écran, barre d'onglets, couvertures, étoiles, cartes |
+| `src/lib/books.ts` | Toutes les lectures et écritures Supabase utilisées par les écrans |
+| `src/lib/lookup.ts` | Recherche Google Books / Open Library et ISBN |
+| `src/lib/offline.ts` | Cache hors-ligne, file d'attente des écritures, état de synchronisation |
+| `src/lib/goodreads.ts` | Import du CSV Goodreads |
+| `src/demo/` | Démo : données fictives et remplaçants en mémoire de Supabase et des API |
+| `src/theme/tokens.ts` | Couleurs, polices, espacements et formes. Les écrans n'en codent aucune en dur |
+| `supabase/migrations/` | Schéma de la base, avec ses règles de sécurité |
+
+**Modèle de données.** Une **œuvre** a des **éditions**. Chaque lecture d'une édition est une **lecture** (une relecture en crée une nouvelle), avec son statut, sa note (de 0 à 20, soit des quarts d'étoile) et son avis. Une lecture se compose de **séances**. Les **listes** (intéressé, pile à lire, wishlist) sont indépendantes des statuts, les **séries** regroupent les œuvres, et les **objectifs** stockent la cible annuelle.
+
+## Pistes pour la suite
+
+Statistiques avancées, fonctions sociales, recommandations et recherche par humeur, bilan de l'année.
+
+## Documentation de conception
+
+| Fichier | Contenu |
+| --- | --- |
+| [docs/prompt-figma-corne.md](docs/prompt-figma-corne.md) | Prompts de la maquette Figma |
+| [docs/prompt-lovable-corne.md](docs/prompt-lovable-corne.md) | Connaissance du projet et prompts Lovable |
+| [docs/prompt-tally-questionnaire.md](docs/prompt-tally-questionnaire.md) | Questionnaire des besoins lecteurs (Tally) |

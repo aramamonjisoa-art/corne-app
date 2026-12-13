@@ -97,11 +97,3 @@ La démo remplace Supabase et les API de livres par une bibliothèque fictive en
 ## Pistes pour la suite
 
 Statistiques avancées, fonctions sociales, recommandations et recherche par humeur, bilan de l'année.
-
-## Documentation de conception
-
-| Fichier | Contenu |
-| --- | --- |
-| [docs/prompt-figma-corne.md](docs/prompt-figma-corne.md) | Prompts de la maquette Figma |
-| [docs/prompt-lovable-corne.md](docs/prompt-lovable-corne.md) | Connaissance du projet et prompts Lovable |
-| [docs/prompt-tally-questionnaire.md](docs/prompt-tally-questionnaire.md) | Questionnaire des besoins lecteurs (Tally) |
